@@ -10,11 +10,15 @@ dashboard/            React + Vite provider dashboard
 ## Setup order
 
 1. **Database**: create a Supabase project, open SQL Editor, run `database/schema.sql`.
-2. **API** (PHP 8+ with curl): upload `api/` to your server, then edit `api/config.php`
-   (Supabase URL, **service role** key, cron secret, optional Africa's Talking keys).
+2. **API** (PHP 8+ with curl): upload `api/` to your server and set `SUPABASE_URL`,
+   `SUPABASE_SECRET_KEY`, and `CRON_SECRET` as server environment variables (plus optional
+   `AT_USERNAME` and `AT_API_KEY`). Keep the secret key server-side and out of source control.
    Add a cron job: `*/5 * * * * php /path/to/api/cron/check_missed.php`
-3. **Dashboard**: `cd dashboard && cp .env.example .env` (Supabase URL + **anon** key), then
+3. **Dashboard**: `cd dashboard && cp .env.example .env` (Supabase URL + **publishable** key), then
    `npm install && npm run dev`. Create a provider account, add your phone number on the Overview page.
+   To deploy on Vercel, import this repository, set the project root to `dashboard`, and add
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as environment variables for the deployment.
+   The publishable key is intended for browser use; never put the secret key in the dashboard.
 4. **First patient**: add a patient (set the time zone), register their box (copy the device key),
    add medicines with the weight of one tablet, then add dose times.
 5. **Firmware**: install HX711 (bogde), RTClib, ArduinoJson 7 in Arduino IDE. Edit WiFi, `API_BASE` and

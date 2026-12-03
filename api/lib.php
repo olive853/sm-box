@@ -12,8 +12,12 @@ function body(): array { return json_decode(file_get_contents('php://input'), tr
 // Minimal Supabase REST (PostgREST) client. Returns decoded rows, or null on error.
 function sb(string $method, string $path, ?array $body = null, array $extra = []): ?array {
   $c = cfg();
+  if ($c['supabase_secret_key'] === '') {
+    error_log('SUPABASE_SECRET_KEY is not configured');
+    return null;
+  }
   $ch = curl_init(rtrim($c['supabase_url'], '/') . '/rest/v1/' . $path);
-  $h = ['apikey: ' . $c['supabase_service_key'], 'Authorization: Bearer ' . $c['supabase_service_key'], 'Content-Type: application/json'];
+  $h = ['apikey: ' . $c['supabase_secret_key'], 'Content-Type: application/json'];
   curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
     CURLOPT_HTTPHEADER => array_merge($h, $extra)]);
   if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
